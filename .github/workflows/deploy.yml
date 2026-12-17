@@ -1,0 +1,77 @@
+name: Publish portfolio to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Serialize production runs, but cancel superseded checks on the same PR.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Test and build Astro
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: '7.5'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: 7.5/.nvmrc
+          cache: npm
+          cache-dependency-path: 7.5/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Test the contact receiver with stubbed Google services
+        run: node --test apps-script/contact.test.mjs
+
+      - name: Build and audit the site
+        env:
+          PUBLIC_CONTACT_ENDPOINT: ${{ vars.PUBLIC_CONTACT_ENDPOINT }}
+        run: npm run check
+
+      - name: Verify the Pages document root and custom domain
+        run: |
+          test -s dist/index.html
+          test -s dist/404.html
+          test -s dist/sitemap.xml
+          host=$(cat ../CNAME)
+          grep -Fq "rel=\"canonical\" href=\"https://${host}/\"" dist/index.html
+          grep -Fq "<loc>https://${host}/</loc>" dist/sitemap.xml
+
+      - name: Upload the audited static site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: 7.5/dist
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the audited artifact
+        id: deployment
+        uses: actions/deploy-pages@v5
