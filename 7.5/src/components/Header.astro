@@ -1,0 +1,117 @@
+---
+import { profile } from '../data/profile';
+
+const path = Astro.url.pathname;
+const nav = [
+  { label: 'Work', href: '/#work', current: path.startsWith('/work/') },
+  { label: 'About', href: '/about/', current: path.startsWith('/about') },
+  { label: 'Resume', href: '/resume/', current: path.startsWith('/resume') },
+  { label: 'Contact', href: '/contact/', current: path.startsWith('/contact') },
+];
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label={`${profile.name}, home`}>
+      <img src="/signature.png" width="46" height="46" alt="" />
+    </a>
+    <nav aria-label="Primary">
+      <ul class="nav">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                class:list={['nav__link', { 'nav__link--contact': item.label === 'Contact' }]}
+                href={item.href}
+                aria-current={item.current ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding-block: 0.6rem;
+  }
+
+  .brand {
+    display: block;
+    min-width: 44px;
+    padding-block: 0.35rem;
+  }
+
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: clamp(.15rem, 1.5vw, 1.4rem);
+  }
+
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem; /* 44px tap target */
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    color: var(--text);
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .nav__link:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .nav__link[aria-current='page'] {
+    color: var(--text);
+    box-shadow: inset 0 -2px 0 var(--accent);
+    border-radius: 0;
+  }
+
+  .nav__link--contact {
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    margin-left: 0.25rem;
+  }
+
+  .nav__link--contact:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .nav__link--contact[aria-current='page'] {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: none;
+    border-radius: 999px;
+  }
+
+  @media (max-width: 43rem) {
+    .brand img {width: 2.5rem}
+    .site-header__inner {
+      gap: 0;
+    }
+
+    .nav__link {
+      padding: 0 clamp(.18rem, 1vw, .5rem);
+    }
+  }
+  @media (max-width: 25rem) {
+    .site-header__inner { padding-inline: .5rem; }
+    .nav { gap: .15rem; }
+    .nav__link { font-size: .8rem; }
+  }
+</style>

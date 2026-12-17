@@ -1,0 +1,40 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { profile } from '../data/profile';
+
+const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT?.trim() || '';
+if (endpoint && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint)) {
+  throw new Error('PUBLIC_CONTACT_ENDPOINT must be a deployed Google Apps Script /exec URL.');
+}
+---
+
+<Layout title="Contact" description="Propose a meeting with Aaditya Singh or send a message about a product role, project or collaboration.">
+  <div class="container page">
+    <header>
+      <h1 class="page__title">Let’s talk</h1>
+      <p>{profile.availability}.</p>
+    </header>
+    <noscript>Enable JavaScript to submit a request or <a href={profile.linkedin}>contact me on LinkedIn</a>.</noscript>
+    <div class="forms">
+      <ContactForm kind="meeting" endpoint={endpoint} />
+      <ContactForm kind="message" endpoint={endpoint} />
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .page { padding-block: clamp(1.5rem, 4vw, 3rem); }
+  header { display: grid; gap: .5rem; margin-bottom: 1.75rem; }
+  h1 { font-size: var(--step-4); }
+  p { color: var(--muted); }
+  .forms {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 5vw, 4rem);
+  }
+  @media (max-width: 60rem) {
+    .forms { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+    .page { max-width: 40rem; }
+  }
+</style>

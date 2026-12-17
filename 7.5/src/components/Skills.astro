@@ -1,0 +1,98 @@
+---
+import { skillGroups } from '../data/skills';
+---
+
+<div class="skills">
+  {
+    skillGroups.map((group) => {
+      const id = `skills-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+      return (
+      <section class="skills__group" aria-labelledby={id}>
+        <h3 class="skills__label" id={id}>
+          {group.label}
+        </h3>
+        <ul class="skills__list">
+          {group.skills.map((skill) => (
+            <li>
+              {skill.href ? (
+                <a class="chip chip--proof" href={skill.href}>
+                  {skill.name}
+                </a>
+              ) : (
+                <span class="chip">{skill.name}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+      );
+    })
+  }
+</div>
+<p class="skills__legend">
+  <span class="chip chip--proof chip--static" aria-hidden="true">Skill</span> Linked skills open the work that shows them.
+</p>
+
+<style>
+  .skills {
+    display: grid;
+    gap: 1.75rem 3rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+
+  .skills__label {
+    margin-bottom: 0.75rem;
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .skills__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.1rem;
+    padding: 0.2rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--step--1);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .chip--proof {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    background: var(--accent-soft);
+    color: var(--text);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  a.chip--proof:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .chip--static {
+    min-height: 1.6rem;
+    padding-block: 0;
+    font-size: 0.78rem;
+  }
+
+  .skills__legend {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.75rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+</style>

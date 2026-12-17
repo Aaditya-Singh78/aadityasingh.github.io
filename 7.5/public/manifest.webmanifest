@@ -1,0 +1,21 @@
+{
+  "name": "Aaditya Singh: Aspirant product manager with an engineering background",
+  "short_name": "Aaditya Singh",
+  "description": "Portfolio of Aaditya Singh: case studies, experience and resume.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fdfbf7",
+  "theme_color": "#fdfbf7",
+  "lang": "en",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Resume", "url": "/resume/" },
+    { "name": "Contact", "url": "/contact/" }
+  ]
+}

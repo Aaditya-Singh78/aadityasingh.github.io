@@ -1,0 +1,379 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { profile } from '../../data/profile';
+import { projects } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+const { project, next } = Astro.props;
+
+// TL;DR rows. Optional rows appear only when the owner has supplied the fact.
+const summary: { label: string; value: string }[] = [
+  { label: 'Problem', value: project.problem },
+  { label: 'My role', value: project.role },
+  { label: 'Outcome', value: project.outcome },
+  ...(project.duration ? [{ label: 'Duration', value: project.duration }] : []),
+  ...(project.team ? [{ label: 'Team', value: project.team }] : []),
+  { label: 'Tools', value: project.tools.join(', ') },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Work', item: `${profile.siteUrl}/#work` },
+      { '@type': 'ListItem', position: 2, name: project.title, item: `${profile.siteUrl}/work/${project.slug}/` },
+    ],
+  },
+];
+---
+
+<Layout title={project.title} description={project.tagline} jsonLd={jsonLd}>
+  <article class="case">
+    <header class="case__header container">
+      <a class="case__back" href="/#work"><span class="icon arrow back" aria-hidden="true"></span> All work</a>
+      <p class="eyebrow">{project.kind} · {project.year}</p>
+      <h1 class="case__title">{project.title}</h1>
+      <p class="case__tagline">{project.tagline}</p>
+    </header>
+
+    <div class="container case__body">
+      <section aria-labelledby="tldr">
+        <h2 class="sr-only" id="tldr">Summary</h2>
+        <dl class="tldr">
+          {
+            summary.map((row) => (
+              <div class="tldr__row">
+                <dt>{row.label}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section aria-labelledby="numbers">
+        <h2 class="case__h2" id="numbers">Key numbers</h2>
+        <ul class="stats">
+          {
+            project.stats.map((stat) => (
+              <li class="stat">
+                <span class="stat__value">{stat.value}</span>
+                <span class="stat__label">{stat.label}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="prose" aria-labelledby="context">
+        <h2 class="case__h2" id="context">Context</h2>
+        <p>{project.context}</p>
+      </section>
+
+      <section class="prose" aria-labelledby="did">
+        <h2 class="case__h2" id="did">{project.team ? 'What we found' : 'What I did'}</h2>
+        <ul class="bullets">
+          {project.did.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      {
+        project.artifacts?.length ? (
+          <section aria-labelledby="artifacts">
+            <h2 class="case__h2" id="artifacts">Artifacts</h2>
+            <div class="artifacts">
+              {project.artifacts.map((a) => (
+                <figure>
+                  <img
+                    src={a.src}
+                    alt={a.alt}
+                    width={a.width}
+                    height={a.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption>{a.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        ) : null
+      }
+
+      {
+        project.decisions?.length ? (
+          <section class="prose" aria-labelledby="decisions">
+            <h2 class="case__h2" id="decisions">Decisions and trade-offs</h2>
+            <ol class="decisions">
+              {project.decisions.map((d) => (
+                <li>
+                  <h3>{d.title}</h3>
+                  <p><strong>{d.chose}</strong></p>
+                  <p>{d.over} {d.because}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null
+      }
+
+      {
+        project.reflection?.length ? (
+          <section class="prose" aria-labelledby="reflection">
+            <h2 class="case__h2" id="reflection">Limitations and next steps</h2>
+            <ul class="bullets">
+              {project.reflection.map((item) => <li>{item}</li>)}
+            </ul>
+          </section>
+        ) : null
+      }
+
+      {
+        project.links?.length ? (
+          <section aria-labelledby="links">
+            <h2 class="case__h2" id="links">See it yourself</h2>
+            <div class="actions">
+              {project.links.map((l) => (
+                <a class="btn" href={l.href} target="_blank" rel="noopener">
+                  {l.label} <span class="icon external" aria-hidden="true"></span>
+                </a>
+              ))}
+            </div>
+          </section>
+        ) : null
+      }
+    </div>
+
+    <nav class="case__next container" aria-label="Next steps">
+      <a class="next" href={`/work/${next.slug}/`}>
+        <span class="eyebrow">Next case study</span>
+        <span class="next__title">{next.title}</span>
+      </a>
+      <div class="next__cta">
+        <p>Want to talk about this work?</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/contact/">Get in touch</a>
+          <a class="btn" href={profile.resumePath} target="_blank" rel="noopener">Resume (PDF)</a>
+        </div>
+      </div>
+    </nav>
+  </article>
+</Layout>
+
+<style>
+  .case__header {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    padding-block: clamp(1.75rem, 4vw, 3rem) 1.5rem;
+  }
+
+  .case__back {
+    display: inline-block;
+    padding-block: 0.5rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .case__title {
+    max-width: 22ch;
+    font-size: var(--step-4);
+    letter-spacing: -0.04em;
+  }
+
+  .case__tagline {
+    max-width: 52ch;
+    color: var(--muted);
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .case__body {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.25rem);
+    padding-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .case__h2 {
+    margin-bottom: 1rem;
+    font-size: var(--step-2);
+  }
+
+  .tldr {
+    display: grid;
+    padding: 0.5rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .tldr__row {
+    display: grid;
+    gap: 0.15rem 2rem;
+    padding-block: 0.9rem;
+  }
+
+  .tldr dt {
+    color: var(--muted);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .tldr dd {
+    margin: 0;
+  }
+
+  @media (min-width: 46rem) {
+    .tldr__row {
+      grid-template-columns: 9rem 1fr;
+    }
+  }
+
+  .stats {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+
+  .stat {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .stat__value {
+    color: var(--accent);
+    font-size: var(--step-3);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+
+  .stat__label {
+    color: var(--muted);
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+
+  .bullets {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .bullets li {
+    position: relative;
+    padding-left: 1.4rem;
+  }
+
+  .bullets li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 0.5rem;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .artifacts {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .artifacts img {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .artifacts figcaption {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .decisions {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .decisions li {
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .decisions p + p {
+    margin-top: .5rem;
+    color: var(--muted);
+  }
+
+  .decisions h3 {
+    margin-bottom: 0.5rem;
+    font-size: var(--step-1);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .case__next {
+    display: grid;
+    gap: 2rem;
+    padding-block: clamp(2rem, 5vw, 3rem);
+  }
+
+  @media (min-width: 46rem) {
+    .case__next {
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+    }
+  }
+
+  .next {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.15s;
+  }
+
+  .next:hover {
+    border-color: var(--accent);
+  }
+
+  .next__title {
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .next__cta {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .next__cta p {
+    font-weight: 600;
+  }
+</style>

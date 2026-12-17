@@ -1,46 +1,61 @@
-# Astro Starter Kit: Basics
+# aadityasingh.org
+
+Portfolio site, built with [Astro](https://astro.build). It's designed from the point of view of the person
+reading it: a hiring manager with a stack of applications. The requirements live in
+[`../docs/hiringManagerRequirements.md`](../docs/hiringManagerRequirements.md).
+
+## Run it
+
+Astro 7 needs **Node 22.23.4 or newer**. This repo pins Node 24 in `.nvmrc`.
 
 ```sh
-npm create astro@latest -- --template basics
+nvm use          # picks Node 24 from .nvmrc
+npm install
+npm run dev      # http://localhost:4321
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+| Command | What it does |
+| :-- | :-- |
+| `npm run dev` | Dev server with hot reload |
+| `npm run build` | Build to `dist/` |
+| `npm run check` | Build, then audit (see below). **CI runs this.** |
+| `npm run audit` | Audit an existing `dist/` |
+| `npm run assets` | Regenerate favicon, touch icon and social preview from `src/data/profile.ts` |
 
-## 🚀 Project Structure
+## Where to edit content
 
-Inside of your Astro project, you'll see the following folders and files:
+Everything on the site comes from typed data files, so a page can't drift from the structure a reader expects.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+| To change | Edit |
+| :-- | :-- |
+| Name, headline, one-line pitch, availability, links | `src/data/profile.ts` |
+| Case studies and "more work" | `src/data/projects.ts` |
+| Experience, education, certifications, leadership | `src/data/experience.ts` |
+| Skills (and which work proves each one) | `src/data/skills.ts` |
+| Resume | replace `public/Aaditya-Singh-Resume.pdf` |
+| Colours, type, spacing | tokens at the top of `src/styles/global.css` |
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+Each case study has optional fields (`team`, `decisions`, `reflection`, `artifacts`, `links`). A section with no
+data isn't rendered. Fill them in, since they're what separates a case study from a list of screenshots.
+Screenshots go in `public/work/<slug>/`.
 
-## 🧞 Commands
+## The audit
 
-All commands are run from the root of the project, from a terminal:
+`npm run check` fails (exit 1) on:
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+- **Template leftovers or placeholders** in the built pages (`Astro Basics`, `TODO`, `[X]`, `lorem ipsum`, …)
+- **Broken internal links or anchors**
+- **Performance-budget overruns** (budgets are at the top of `scripts/audit.mjs`)
 
-## 👀 Want to learn more?
+It also checks SEO basics (titles, descriptions, canonicals, one `h1`, JSON-LD) and PWA files (manifest, icons, service worker, offline page).
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+It also prints external links to verify by hand, and **warnings** for content only the owner can supply.
+
+## Deploy
+
+`.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main`.
+One-time setup: repo **Settings → Pages → Source: GitHub Actions**, and set the custom domain there.
+
+## Contact form delivery
+
+Follow [the Apps Script setup guide](apps-script/README.md) to enable both Submit buttons on GitHub Pages.

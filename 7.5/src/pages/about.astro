@@ -1,0 +1,270 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { profile } from '../data/profile';
+import { certifications, education, experience, leadership } from '../data/experience';
+
+const how = [
+  {
+    text: 'I define what “rolled back” means before I define what “shipped” means.',
+    see: { label: 'Triply', href: '/work/triply/' },
+  },
+  {
+    text: 'I look for the single constraint in the data before proposing a fix.',
+    see: { label: 'Osam Dairy', href: '/work/osam-dairy/' },
+  },
+  {
+    text: 'I treat onboarding as product work, so the next contributor starts faster.',
+    see: { label: 'FOSSology', href: '/work/fossology-scheduler/' },
+  },
+];
+---
+
+<Layout
+  title="About"
+  description="Aspirant product manager with an engineering background. Explore my work in steel plant commissioning, Google Summer of Code and business analytics."
+>
+  <div class="container page">
+    <header class="page__head">
+      <p class="eyebrow">About</p>
+      <h1 class="page__title">From plant floor to product</h1>
+    </header>
+
+    <section class="prose bio" aria-label="Bio">
+      <p>
+        I started as an electronics engineer, commissioning electrical systems for a $600M hot strip
+        mill at Jindal Steel and Power. I moved into software through open source: Google Summer of
+        Code with FOSSology, where I migrated a C scheduler to Go, and Codeheat with FOSSASIA.
+      </p>
+      <p>
+        I’m now completing an MBA in Marketing and Business Analytics at BIT Mesra. That mix shapes
+        how I work on products: I size the market, write the PRD, set success and rollback metrics
+        before building, and I can read and write the code behind it.
+      </p>
+      <p>
+        I’m looking for an Associate Product Manager or Product Analyst role on a team where data,
+        compliance or developer tooling shapes the product. Those are also the themes of{' '}
+        <strong>PixelPages</strong>, the newsletter I write on Industry 4.0, compliance systems and
+        data infrastructure.
+      </p>
+    </section>
+
+    <section class="block" aria-labelledby="how">
+      <h2 class="block__title" id="how">How I work</h2>
+      <ul class="how">
+        {
+          how.map((item) => (
+            <li class="how__item">
+              <p>{item.text}</p>
+              <a href={item.see.href}>See it in {item.see.label} <span class="icon arrow" aria-hidden="true"></span></a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="block" id="experience" aria-labelledby="experience-title">
+      <h2 class="block__title" id="experience-title">Experience</h2>
+      <ol class="timeline">
+        {
+          experience.map((role) => (
+            <li class="role" id={role.id}>
+              <div class="role__head">
+                <h3 class="role__title">{role.title}</h3>
+                <p class="role__meta">
+                  <strong class="role__company">{role.company}</strong> · {role.period} · {role.location}
+                </p>
+              </div>
+              {role.points.length > 0 && (
+                <ul class="role__points">
+                  {role.points.map((point) => <li>{point}</li>)}
+                </ul>
+              )}
+              {role.caseStudy && (
+                <a class="role__more" href={`/work/${role.caseStudy}/`}>
+                  Read the case study <span class="icon arrow" aria-hidden="true"></span>
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="block" id="education" aria-labelledby="education-title">
+      <h2 class="block__title" id="education-title">Education</h2>
+      <ul class="plain">
+        {
+          education.map((e) => (
+            <li class="role">
+              <div class="role__head">
+                <h3 class="role__title">{e.degree}</h3>
+                <p class="role__meta">
+                  <strong class="role__company">{e.school}</strong> · {e.period} · {e.grade}
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="block" id="certifications" aria-labelledby="certs-title">
+      <h2 class="block__title" id="certs-title">Certifications</h2>
+      <a href="/certifications/">Explore all {certifications.length} courses and certifications <span class="icon arrow" aria-hidden="true"></span></a>
+    </section>
+
+    <section class="block" id="leadership" aria-labelledby="leadership-title">
+      <h2 class="block__title" id="leadership-title">Leadership and impact</h2>
+      <ul class="role__points">
+        {leadership.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+
+    <section class="block actions-block" aria-label="Next steps">
+      <a class="btn btn-primary" href="/contact/">Get in touch</a>
+      <a class="btn" href={profile.resumePath} target="_blank" rel="noopener">Resume (PDF)</a>
+      <a class="btn btn-quiet" href="/#work">See selected work</a>
+    </section>
+  </div>
+  <p class="container credits"><a href="https://icons8.com/" aria-label="Icon credits, Icons8">Icon credits</a></p>
+</Layout>
+
+<style>
+  .credits { font-size: var(--step--1); padding-bottom: 1rem; }
+  .page {
+    padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .page__head {
+    display: grid;
+    gap: 0.6rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .page__title {
+    font-size: var(--step-4);
+    letter-spacing: -0.04em;
+  }
+
+  .bio {
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+
+  .block {
+    margin-top: clamp(2.25rem, 5vw, 3.5rem);
+  }
+
+  .block__title {
+    margin-bottom: 1.25rem;
+    font-size: var(--step-2);
+  }
+
+  .how {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+
+  .how__item {
+    display: grid;
+    align-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .how__item p {
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .how__item a {
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .timeline {
+    display: grid;
+    gap: 0;
+    border-left: 2px solid var(--border);
+    margin-left: 0.4rem;
+  }
+
+  .timeline .role {
+    position: relative;
+    padding: 0 0 1.75rem 1.5rem;
+    scroll-margin-top: 1rem;
+  }
+
+  .timeline .role::before {
+    content: '';
+    position: absolute;
+    left: -0.45rem;
+    top: 0.45rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+  }
+
+  .plain {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  /* Title on top, then "Company · dates · place". Stacked so every role scans alike. */
+  .role__head {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .role__title {
+    font-size: var(--step-1);
+  }
+
+  .role__meta {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .role__company {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .role__points {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+    max-width: 75ch;
+  }
+
+  .role__points li {
+    position: relative;
+    padding-left: 1.2rem;
+  }
+
+  .role__points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 0.5rem;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .role__more {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  /* Names only: the detail lives in the data file, not on the page. */
+  .actions-block {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

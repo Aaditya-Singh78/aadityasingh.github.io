@@ -1,0 +1,43 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Offline" description="You are offline. Pages you have already opened still work." noindex>
+  <div class="container offline">
+    <p class="eyebrow">Offline</p>
+    <h1>You’re offline</h1>
+    <p class="lede">
+      This page isn’t saved on your device yet. Pages you’ve already visited still open. Reconnect to see the rest.
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/">Home</a>
+      <a class="btn" href="/contact/">Get in touch</a>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .offline {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    padding-block: clamp(3rem, 10vw, 7rem);
+  }
+
+  h1 {
+    font-size: var(--step-4);
+    letter-spacing: -0.04em;
+  }
+
+  .lede {
+    max-width: 48ch;
+    color: var(--muted);
+    font-size: var(--step-1);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

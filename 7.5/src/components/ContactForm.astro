@@ -1,0 +1,97 @@
+---
+interface Props {
+  kind: 'meeting' | 'message';
+  endpoint: string;
+}
+const { kind, endpoint } = Astro.props;
+const meeting = kind === 'meeting';
+const title = meeting ? 'Propose a meeting' : 'Write a message';
+---
+
+<form class="inquiry" method="post" data-endpoint={endpoint} aria-labelledby={kind}>
+  <input type="hidden" name="kind" value={kind} />
+  <h2 id={kind}>
+    <img src={meeting ? '/icons/calendar.png' : '/icons/email.png'} class:list={{mail: !meeting}} width="28" height="28" alt="" />
+    {title}
+  </h2>
+  <p>{meeting ? 'Suggest a time in your local time zone. I’ll confirm by email.' : 'Tell me about your project or an opportunity.'}</p>
+  <div class="row">
+    <label>Your name
+      <input name="sender" autocomplete={`section-${kind} name`} required maxlength="80" pattern=".*\S.*" />
+    </label>
+    <label>Your email
+      <input name="email" type="email" pattern=".+@.+[.].+" autocomplete={`section-${kind} email`} required maxlength="254" />
+    </label>
+  </div>
+  <label>{meeting ? 'Meeting topic' : 'Subject'}
+    <input name="topic" required maxlength="100" pattern=".*\S.*" placeholder={meeting ? 'e.g. Introductory call' : 'e.g. Product analyst role'} />
+  </label>
+  {meeting && (
+    <div class="row schedule">
+      <label>Date<input name="day" type="date" required /></label>
+      <label>Start time<input name="time" type="time" required /></label>
+      <label>Duration
+        <select name="duration">
+          {[15, 30, 45, 60].map(minutes => <option selected={minutes === 30} value={minutes}>{minutes} min</option>)}
+        </select>
+      </label>
+    </div>
+  )}
+  <label class="body">{meeting ? 'Agenda (optional)' : 'Message'}
+    <textarea name="message" required={!meeting} maxlength="3000" rows={meeting ? 3 : 6}></textarea>
+  </label>
+  <label>Attachment (optional)
+    <input type="file" name="attachment" accept=".pdf,.png,.jpg,.jpeg" aria-describedby={`${kind}-limit`} />
+    <small id={`${kind}-limit`}>One PDF, PNG or JPEG up to 5 MB</small>
+  </label>
+  <button class="btn btn-primary" type="submit" aria-label={meeting ? 'Submit meeting request' : 'Submit message'} disabled>Submit</button>
+  <p role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  import '../scripts/contact';
+</script>
+
+<style>
+  .inquiry { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  h2 { display: flex; align-items: center; gap: .7rem; font-size: var(--step-2); }
+  @media (prefers-color-scheme: dark) { .mail { filter: invert(1); } }
+  p, small { color: var(--muted); font-weight: 400; font-size: .9rem; }
+  h2 + p { margin-top: -.6rem; }
+  .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+  .schedule { grid-template-columns: 1.3fr 1fr 1fr; }
+  label { display: grid; min-width: 0; gap: .35rem; font-size: .93rem; font-weight: 600; }
+  .body { flex: 1; grid-template-rows: auto 1fr; }
+  input, textarea, select {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: .65rem;
+    font: 400 1rem/1.4 var(--font);
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid #808780;
+    border-radius: var(--radius-sm);
+  }
+  textarea { resize: vertical; }
+  ::placeholder { color: var(--muted); opacity: 1; }
+  input[type=file] { padding: .3rem; font-size: .88rem; }
+  input::file-selector-button {
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: .35rem;
+    border: none;
+    padding: .5rem .8rem;
+    margin-right: .65rem;
+  }
+  button:disabled { cursor: not-allowed; background: var(--surface-2); border-color: var(--border); color: var(--muted); }
+  [role=status]:empty { margin-top: -1rem; }
+  @media (max-width: 34rem) {
+    .row:not(.schedule) { grid-template-columns: 1fr; }
+    .schedule { grid-template-columns: 1fr 1fr; }
+    .schedule label:first-child { grid-column: 1 / -1; }
+  }
+</style>

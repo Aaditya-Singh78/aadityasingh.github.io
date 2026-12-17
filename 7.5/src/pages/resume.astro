@@ -1,0 +1,74 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { profile } from '../data/profile';
+---
+
+<Layout
+  title="Resume"
+  description="Resume of Aaditya Singh: experience, projects, skills and certifications. Download the PDF."
+>
+  <div class="container page">
+    <header class="page__head">
+      <p class="eyebrow">Resume</p>
+      <h1 class="page__title">Resume</h1>
+      <a href="/certifications/">Courses and certifications <span class="icon arrow" aria-hidden="true"></span></a>
+      <div class="actions">
+        <a class="btn btn-primary" href={profile.resumePath} download>Download PDF</a>
+        <a class="btn" href={profile.resumePath} target="_blank" rel="noopener">Open in new tab</a>
+      </div>
+    </header>
+
+    <object class="viewer" data={profile.resumePath} type="application/pdf" aria-label="Resume preview">
+      <p class="fallback">
+        Your browser can’t show the PDF inline.
+        <a href={profile.resumePath} target="_blank" rel="noopener">Open the resume in a new tab</a>
+        or use the download button above.
+      </p>
+    </object>
+  </div>
+</Layout>
+
+<style>
+  .page {
+    padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .page__head {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    margin-bottom: 1.75rem;
+  }
+
+  .page__title {
+    font-size: var(--step-4);
+    letter-spacing: -0.04em;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .viewer {
+    display: block;
+    width: 100%;
+    height: min(85vh, 70rem);
+    min-height: 32rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .fallback {
+    padding: 1.5rem;
+  }
+
+  /* Phones render embedded PDFs poorly; the buttons above are the primary path. */
+  @media (max-width: 40rem) {
+    .viewer {
+      display: none;
+    }
+  }
+</style>
