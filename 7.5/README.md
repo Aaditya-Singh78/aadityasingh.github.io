@@ -51,10 +51,40 @@ It also checks SEO basics (titles, descriptions, canonicals, one `h1`, JSON-LD) 
 
 It also prints external links to verify by hand, and **warnings** for content only the owner can supply.
 
-## Deploy
+## Publish to GitHub Pages
 
-`.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main`.
-One-time setup: repo **Settings → Pages → Source: GitHub Actions**, and set the custom domain there.
+The [Pages workflow](../.github/workflows/deploy.yml) runs on pull requests, pushes to
+`main` and manual runs. Only pushes and manual runs on `main` can deploy.
+The workflow uses Node from `.nvmrc`, installs from the lockfile, tests the Apps Script
+receiver with stubbed services, builds Astro and audits the output. It publishes only
+`7.5/dist/`. Keep generated files out of Git.
+
+### First publication
+
+1. In [Settings → Pages](https://github.com/Aaditya-Singh78/aadityasingh.github.io/settings/pages),
+   choose **GitHub Actions** under **Build and deployment → Source**.
+2. Set the custom domain to **www.aadityasingh.org**. The DNS CNAME for `www` should point
+   to `aaditya-singh78.github.io`. Enable **Enforce HTTPS** when the certificate is ready.
+   The root [CNAME](../CNAME) records the intended hostname for the build checks.
+   Configure the domain in Pages settings as well.
+3. If the contact receiver is deployed, set the repository Actions variable
+   `PUBLIC_CONTACT_ENDPOINT` to the public Apps Script web app URL. Omit it to keep
+   submissions disabled. Changing this variable requires a new build.
+4. Merge the workflow into `main`. Watch the [Pages workflow](https://github.com/Aaditya-Singh78/aadityasingh.github.io/actions/workflows/deploy.yml).
+   To republish the current site, choose **Run workflow** and select **main**.
+5. Open [the homepage](https://www.aadityasingh.org/), [a case study](https://www.aadityasingh.org/work/triply/)
+   and [the sitemap](https://www.aadityasingh.org/sitemap.xml). Check a fresh browser session
+   so the service worker cannot mask a failed deployment.
+
+### Troubleshooting
+
+- A successful demo job does not deploy anything. Check that the **Publish to GitHub Pages**
+  job completed and that the `github-pages` environment accepts deployments from `main`.
+- If the domain check fails, align `CNAME`, `astro.config.mjs` and `src/data/profile.ts`.
+  The site uses root-relative URLs and needs the custom domain. The repository name differs
+  from the account's default Pages hostname, so the project subpath is not interchangeable.
+- To roll back, revert the faulty change on `main` through the usual review process.
+  The resulting push builds and publishes the reverted site.
 
 ## Contact form delivery
 
